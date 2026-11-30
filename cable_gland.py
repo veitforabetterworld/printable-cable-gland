@@ -509,6 +509,29 @@ def seal(size="M20", cable=None, wall=4, clearance=0.4, claws=None, squeeze=0.4,
     return part
 
 
+def seal_inplace(size="M20", cable=None, wall=4, clearance=0.4, claws=None,
+                 squeeze=0.4, hole_clearance=0.5, gasket_t=1.5, alpha=30,
+                 print_pose=True) -> Part:
+    """TPU seal printed into the body (two-material print, bonded): fills the
+    whole seal pocket including the 45 degree ledge, same inner lips and the
+    same protrusion above the claws as seal(). Same frame as body(): with
+    print_pose=True it sits exactly in body(print_pose=True)."""
+    c = _cfg_args(size, cable, wall, clearance, claws, squeeze, hole_clearance,
+                  gasket_t, alpha)
+    seal_od, z_ledge, bore, z_tip = c["seal_od"], c["z_ledge"], c["bore"], c["z_tip"]
+    hl = (seal_od - bore) / 2
+    ri = c["cable"][1] / 2 + 0.05
+    pocket = _revolve([(ri, z_ledge - hl), (bore / 2, z_ledge - hl),
+                       (seal_od / 2, z_ledge), (seal_od / 2, z_tip), (ri, z_tip)])
+    part = pocket + Pos(0, 0, z_ledge) * seal(size, cable, wall, clearance, claws,
+                                               squeeze, hole_clearance, gasket_t,
+                                               alpha, ribs=False, print_pose=False)
+    if print_pose:
+        part = Pos(0, 0, c["L_e"]) * part
+    part.label = "seal_inplace"
+    return part
+
+
 def gasket(size="M20", cable=None, wall=4, clearance=0.4, claws=None,
            squeeze=0.4, hole_clearance=0.5, gasket_t=1.5, alpha=30,
            print_pose=True) -> Part:
