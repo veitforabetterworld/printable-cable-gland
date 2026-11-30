@@ -1,2 +1,3 @@
 build/
-*.echo
+__pycache__/
+.pytest_cache/
